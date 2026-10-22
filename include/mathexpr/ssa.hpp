@@ -46,7 +46,7 @@ public:
 
     virtual std::vector<SSAStmt*> operands() noexcept { return {}; }
 
-    virtual void replace_operand(size_t idx, SSAStmt* repl) noexcept {}
+    virtual void replace_operand(size_t idx, SSAStmt* repl) noexcept { MATHEXPR_UNUSED(idx); MATHEXPR_UNUSED(repl); }
 
     std::uint64_t get_version() const noexcept { return this->_version; }
 
@@ -209,8 +209,8 @@ public:
     SSAStmtFunctionOp(std::string_view name,
                       std::vector<SSAStmt*> arguments,
                       std::uint64_t version = INVALID_STMT_VERSION) : SSAStmt(version),
-                                                                      _name(name),
-                                                                      _arguments(std::move(arguments)) {}
+                                                                      _arguments(std::move(arguments)),
+                                                                      _name(name) {}
 
     virtual ~SSAStmtFunctionOp() override {}
 

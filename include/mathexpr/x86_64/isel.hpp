@@ -34,6 +34,8 @@ protected:
                   SymbolTable& symtab,
                   ScalarType st) const noexcept override
     {
+        MATHEXPR_UNUSED(st);
+
         const std::size_t offset = symtab.add_literal(SIGN_BIT_LITERAL_NAME,
                                                       SIGN_BIT_LITERAL);
 
@@ -55,6 +57,8 @@ protected:
                   SymbolTable& symtab,
                   ScalarType st) const noexcept override
     {
+        MATHEXPR_UNUSED(st);
+
         const std::uint32_t offset = symtab.add_literal(NOT_SIGN_BIT_LITERAL_NAME,
                                                         NOT_SIGN_BIT_LITERAL);
 

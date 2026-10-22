@@ -18,6 +18,8 @@ FrameInfo compute_frame(const RAFuncInfo& ra,
                         const PlatformABI* abi,
                         const ScalarType type) noexcept
 {
+    MATHEXPR_UNUSED(type);
+
     FrameInfo f{};
 
     // TODO: replace with current float width
@@ -82,13 +84,12 @@ bool finalize_mir(const MIRFunc& in,
 
     for(const MIRInstr& instr : in.instructions)
     {
-        // Skip ret because we will add it after the stackfree 
+        // Skip ret because we will add it after the stackfree
         if(instr.op == MIROp::Ret)
             continue;
 
         // We collect the reloads to insert before this instruction, and the spill store to insert after
         std::array<std::uint32_t, MIRInstr::MAX_OPERANDS> reload_phys{};
-        std::array<std::int32_t, MIRInstr::MAX_OPERANDS> reload_slot{};
         std::array<MIROperand, MIRInstr::MAX_OPERANDS> reload_mem{};
         bool drop_instr = false;
 
@@ -148,7 +149,7 @@ bool finalize_mir(const MIRFunc& in,
                     rewritten.operands[o] = MIROperand::phys(scratch, MIROperand::Flags::Use);
 
                     reload_phys[num_reloads] = scratch;
-                    reload_mem[num_reloads] = loc.kind == PhysLocation::Kind::Remat ? 
+                    reload_mem[num_reloads] = loc.kind == PhysLocation::Kind::Remat ?
                                               ra.remat_source[op.vreg.id] :
                                               MIROperand::memory(MIRMemClass::Stack, slot_offset(loc.value));
 
@@ -161,8 +162,7 @@ bool finalize_mir(const MIRFunc& in,
             continue;
 
         // Drop self move
-        if(instr.op == MIROp::Move && 
-           instr.operands[0] == instr.operands[1])
+        if(instr.op == MIROp::Move && instr.operands[0] == instr.operands[1])
             continue;
 
         /* reloads first */

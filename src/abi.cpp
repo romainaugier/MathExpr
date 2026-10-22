@@ -27,6 +27,11 @@ const PlatformABI* get_platform_abi(ISA isa, Platform platform) noexcept
                     static const LinuxX64ABI abi;
                     return std::addressof(abi);
                 }
+
+                default:
+                {
+                    return nullptr;
+                }
             }
         }
 
@@ -39,11 +44,19 @@ const PlatformABI* get_platform_abi(ISA isa, Platform platform) noexcept
                     static const AppleARM64ABI abi;
                     return std::addressof(abi);
                 }
+
+                default:
+                {
+                    return nullptr;
+                }
             }
         }
-    }
 
-    return nullptr;
+        default:
+        {
+            return nullptr;
+        }
+    }
 }
 
 /*
@@ -317,12 +330,12 @@ std::span<const RegisterId> WindowsX64ABI::get_gp_allocatable_registers() const 
     return winx64_gp_allocatable;
 }
 
-std::span<const RegisterId> WindowsX64ABI::get_scratch_fp_registers() const noexcept 
+std::span<const RegisterId> WindowsX64ABI::get_scratch_fp_registers() const noexcept
 {
     return winx64_fp_scratch;
 }
 
-std::span<const RegisterId> WindowsX64ABI::get_allocatable_caller_saved_fp_registers() const noexcept 
+std::span<const RegisterId> WindowsX64ABI::get_allocatable_caller_saved_fp_registers() const noexcept
 {
     return winx64_fp_allocatable_caller_saved;
 }
@@ -424,12 +437,12 @@ std::span<const RegisterId> LinuxX64ABI::get_gp_allocatable_registers() const no
     return linuxx64_gp_allocatable;
 }
 
-std::span<const RegisterId> LinuxX64ABI::get_scratch_fp_registers() const noexcept 
+std::span<const RegisterId> LinuxX64ABI::get_scratch_fp_registers() const noexcept
 {
     return linuxx64_fp_scratch;
 }
 
-std::span<const RegisterId> LinuxX64ABI::get_allocatable_caller_saved_fp_registers() const noexcept 
+std::span<const RegisterId> LinuxX64ABI::get_allocatable_caller_saved_fp_registers() const noexcept
 {
     return linuxx64_fp_allocatable_caller_saved;
 }
@@ -521,12 +534,12 @@ std::span<const RegisterId> AppleARM64ABI::get_gp_allocatable_registers() const 
     return arm64_gp_allocatable;
 }
 
-std::span<const RegisterId> AppleARM64ABI::get_scratch_fp_registers() const noexcept 
+std::span<const RegisterId> AppleARM64ABI::get_scratch_fp_registers() const noexcept
 {
     return arm64_fp_scratch;
 }
 
-std::span<const RegisterId> AppleARM64ABI::get_allocatable_caller_saved_fp_registers() const noexcept 
+std::span<const RegisterId> AppleARM64ABI::get_allocatable_caller_saved_fp_registers() const noexcept
 {
     return arm64_fp_allocatable_caller_saved;
 }
