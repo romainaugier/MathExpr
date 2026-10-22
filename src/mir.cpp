@@ -15,10 +15,13 @@ std::string_view mir_op_to_string(MIROp op) noexcept
     {
         case MIROp::FNeg: return "fneg";
         case MIROp::FAbs: return "fabs";
+        case MIROp::FSqrt: return "fsqrt";
         case MIROp::FAdd: return "fadd";
         case MIROp::FSub: return "fsub";
         case MIROp::FMul: return "fmul";
         case MIROp::FDiv: return "fdiv";
+        case MIROp::FMin: return "fmin";
+        case MIROp::FMax: return "fmax";
         case MIROp::FMAdd: return "fmadd";
         case MIROp::FMSub: return "fmsub";
         case MIROp::FNMAdd: return "fnmadd";
@@ -34,7 +37,7 @@ std::string_view mir_op_to_string(MIROp op) noexcept
         case MIROp::Ret: return "ret";
         case MIROp::StackAlloc: return "stackalloc";
         case MIROp::StackFree: return "stackfree";
-        default: return "unknown";
+        default: MATHEXPR_ASSERT(false, "unknown mir op"); return "unknown";
     }
 }
 

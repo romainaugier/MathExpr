@@ -12,44 +12,76 @@ MATHEXPR_NAMESPACE_BEGIN
 
 LIBMATHS_NAMESPACE_BEGIN
 
+bool is_hardware_function(const FunctionId id) noexcept
+{
+    switch(id)
+    {
+        case FunctionId::Abs:
+        case FunctionId::Sqrt:
+        case FunctionId::Min:
+        case FunctionId::Max:
+            return true;
+        default:
+            return false;
+    }
+}
+
+std::size_t function_arity(const FunctionId id) noexcept
+{
+    switch(id)
+    {
+        case FunctionId::Abs:
+        case FunctionId::Sqrt:
+        case FunctionId::Cbrt:
+            return 1;
+        case FunctionId::Pow:
+            return 2;
+        case FunctionId::Exp:
+        case FunctionId::Expm1:
+        case FunctionId::Log:
+        case FunctionId::Log10:
+        case FunctionId::Log2:
+        case FunctionId::Log1p:
+        case FunctionId::Sin:
+        case FunctionId::Cos:
+        case FunctionId::Tan:
+        case FunctionId::Asin:
+        case FunctionId::Acos:
+        case FunctionId::Atan:
+            return 1;
+        case FunctionId::Atan2:
+            return 2;
+        case FunctionId::Sinh:
+        case FunctionId::Cosh:
+        case FunctionId::Tanh:
+        case FunctionId::Asinh:
+        case FunctionId::Acosh:
+        case FunctionId::Atanh:
+        case FunctionId::Floor:
+        case FunctionId::Ceil:
+        case FunctionId::Trunc:
+        case FunctionId::Round:
+            return 1;
+        case FunctionId::Fmod:
+        case FunctionId::Remainder:
+        case FunctionId::Copysign:
+        case FunctionId::Hypot:
+            return 2;
+        case FunctionId::Radians:
+        case FunctionId::Degrees:
+            return 1;
+        case FunctionId::Min:
+        case FunctionId::Max:
+            return 2;
+        default:
+            MATHEXPR_ASSERT(false, "Unknown function id");
+            return 0;
+    }
+}
+
 /* Functions implementation */
 
 /* Core mathematical functions */
-/* Absolute value */
-double abs_d(const double x) noexcept
-{
-    return ::fabs(x);
-}
-
-double2 abs_d2(const double2 x) noexcept
-{
-    MATHEXPR_NOT_IMPLEMENTED;
-}
-
-#if defined(MATHEXPR_X86_64)
-double4 abs_d4(const double4 x) noexcept
-{
-    MATHEXPR_NOT_IMPLEMENTED;
-}
-#endif // defined(MATHEXPR_X86_64)
-
-/* Square root */
-double sqrt_d(const double x) noexcept
-{
-    return ::sqrt(x);
-}
-
-double2 sqrt_d2(const double2 x) noexcept
-{
-    MATHEXPR_NOT_IMPLEMENTED;
-}
-
-#if defined(MATHEXPR_X86_64)
-double4 sqrt_d4(const double4 x) noexcept
-{
-    MATHEXPR_NOT_IMPLEMENTED;
-}
-#endif // defined(MATHEXPR_X86_64)
 
 /* Cube root */
 double cbrt_d(const double x) noexcept
@@ -633,7 +665,7 @@ static constexpr std::size_t NUM_FUNCTIONS = static_cast<std::size_t>(FunctionId
         reinterpret_cast<void*>(static_cast<Fn##arity##_d>(&base##_d)),   \
         reinterpret_cast<void*>(static_cast<Fn##arity##_d2>(&base##_d2)), \
         arity                                                             \
-    } 
+    }
 #endif // defined(MATHEXPR_X86_64)
 
 using FuncTable = std::array<const FunctionEntry, NUM_FUNCTIONS>;
@@ -641,8 +673,6 @@ using FuncTable = std::array<const FunctionEntry, NUM_FUNCTIONS>;
 using FuncMap = std::unordered_map<std::string_view, FunctionId, string_hash, std::equal_to<>>;
 
 static const FuncTable g_function_table = {{
-    REGISTER_FUNCTION(abs, 1),
-    REGISTER_FUNCTION(sqrt, 1),
     REGISTER_FUNCTION(cbrt, 1),
     REGISTER_FUNCTION(pow, 2),
     REGISTER_FUNCTION(exp, 1),
@@ -675,7 +705,7 @@ static const FuncTable g_function_table = {{
     REGISTER_FUNCTION(degrees, 1),
 }};
 
-#define MAP_FUNCTION(name, id) { name, id } 
+#define MAP_FUNCTION(name, id) { name, id }
 
 static const FuncMap g_function_map = {
     MAP_FUNCTION("abs", FunctionId::Abs),
@@ -710,6 +740,8 @@ static const FuncMap g_function_map = {
     MAP_FUNCTION("hypot", FunctionId::Hypot),
     MAP_FUNCTION("radians", FunctionId::Radians),
     MAP_FUNCTION("degrees", FunctionId::Degrees),
+    MAP_FUNCTION("min", FunctionId::Min),
+    MAP_FUNCTION("max", FunctionId::Max),
 };
 
 FunctionId get_function_id(std::string_view name) noexcept

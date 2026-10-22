@@ -71,6 +71,57 @@ protected:
             return false;
         }
 
+        // lower some calls to native instructions (sqrt, abs, min, max)
+        if(libmaths::is_hardware_function(call_id))
+        {
+            func.instructions.emplace_back(MIROp::Move,
+                std::initializer_list<MIROperand>{
+                    MIROperand::phys(arg_regs[0], MIROperand::Flags::Def),
+                    MIROperand::vreg_use(arg_vregs[0]),
+                });
+
+            if(libmaths::function_arity(call_id) == 2)
+                func.instructions.emplace_back(MIROp::Move,
+                    std::initializer_list<MIROperand>{
+                        MIROperand::phys(arg_regs[1], MIROperand::Flags::Def),
+                        MIROperand::vreg_use(arg_vregs[1]),
+                    });
+
+            switch(call_id)
+            {
+                case libmaths::FunctionId::Abs:
+                    func.instructions.emplace_back(MIROp::FAbs,
+                        std::initializer_list<MIROperand>{
+                            MIROperand::phys(arg_regs[0], MIROperand::Flags::Use),
+                        });
+                    break;
+                case libmaths::FunctionId::Sqrt:
+                    func.instructions.emplace_back(MIROp::FSqrt,
+                        std::initializer_list<MIROperand>{
+                            MIROperand::phys(arg_regs[0], MIROperand::Flags::Use),
+                        });
+                    break;
+                case libmaths::FunctionId::Min:
+                    func.instructions.emplace_back(MIROp::FMin,
+                        std::initializer_list<MIROperand>{
+                            MIROperand::phys(arg_regs[0], MIROperand::Flags::Use),
+                            MIROperand::phys(arg_regs[1], MIROperand::Flags::Use),
+                        });
+                    break;
+                case libmaths::FunctionId::Max:
+                    func.instructions.emplace_back(MIROp::FMax,
+                        std::initializer_list<MIROperand>{
+                            MIROperand::phys(arg_regs[0], MIROperand::Flags::Use),
+                            MIROperand::phys(arg_regs[1], MIROperand::Flags::Use),
+                        });
+                    break;
+                default:
+                    break;
+            }
+
+            return true;
+        }
+
         ops[0] = MIROperand::function(call_id);
 
         for(std::size_t i = 0; i < call->get_arguments().size(); ++i)

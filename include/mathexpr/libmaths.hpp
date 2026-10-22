@@ -19,7 +19,7 @@ MATHEXPR_NAMESPACE_BEGIN
 
 LIBMATHS_NAMESPACE_BEGIN
 
-enum class FunctionId : std::uint32_t 
+enum class FunctionId : std::uint32_t
 {
     Abs = 0,
     Sqrt,
@@ -54,26 +54,19 @@ enum class FunctionId : std::uint32_t
     Hypot,
     Radians,
     Degrees,
+    Min,
+    Max,
 
     COUNT,
 
     Unknown,
 };
 
-/* Core mathematical functions */
-/* Absolute value */
-MATHEXPR_API double abs_d(const double x) noexcept;
-MATHEXPR_API double2 abs_d2(const double2 x) noexcept;
-#if defined(MATHEXPR_X86_64)
-MATHEXPR_API double4 abs_d4(const double4 x) noexcept;
-#endif // defined(MATHEXPR_X86_64)
+MATHEXPR_API bool is_hardware_function(const FunctionId id) noexcept;
 
-/* Square root */
-MATHEXPR_API double sqrt_d(const double x) noexcept;
-MATHEXPR_API double2 sqrt_d2(const double2 x) noexcept;
-#if defined(MATHEXPR_X86_64)
-MATHEXPR_API double4 sqrt_d4(const double4 x) noexcept;
-#endif // defined(MATHEXPR_X86_64)
+MATHEXPR_API std::size_t function_arity(const FunctionId id) noexcept;
+
+/* Core mathematical functions */
 
 /* Cube root */
 MATHEXPR_API double cbrt_d(const double x) noexcept;

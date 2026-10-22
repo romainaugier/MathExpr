@@ -27,23 +27,26 @@ enum class MIROp : std::uint32_t
     // Unary Ops
     FNeg,
     FAbs,
+    FSqrt,
 
     // Binary ops
-    FAdd, 
-    FSub, 
-    FMul, 
+    FAdd,
+    FSub,
+    FMul,
     FDiv,
-    
+    FMin,
+    FMax,
+
     // Fused multiply-add/sub, not yet implemented but for future optimizations
-    FMAdd, 
-    FMSub, 
-    FNMAdd, 
+    FMAdd,
+    FMSub,
+    FNMAdd,
     FNMSub,
 
     // Bitwise ops
-    FAnd, 
-    FAndNot, 
-    FOr, 
+    FAnd,
+    FAndNot,
+    FOr,
     FXor,
 
     // Memory (dst <- [base+offset] / [base+offset] <- src)
@@ -106,7 +109,7 @@ struct MIROperand
         libmaths::FunctionId func_id;
     };
 
-    bool operator==(const MIROperand& other) const noexcept 
+    bool operator==(const MIROperand& other) const noexcept
     {
         return std::memcmp(this, std::addressof(other), sizeof(MIROperand));
     }
