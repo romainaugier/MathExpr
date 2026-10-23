@@ -5,14 +5,14 @@
 #include "mathexpr/log.hpp"
 #include "mathexpr/expr.hpp"
 
-#include "utils.hpp"
+#include "../utils.hpp"
 
 int main(void)
 {
     mathexpr::set_log_level(mathexpr::LogLevel::Debug);
-    mathexpr::log_info("Starting sub_var test");
+    mathexpr::log_info("Starting call_log1p test");
 
-    const char* expression = "abs(a)";
+    const char* expression = "log1p(a)";
 
     mathexpr::Expr expr(expression);
 
@@ -22,7 +22,7 @@ int main(void)
         return 1;
     }
 
-    double a = -1.0;
+    double a = 2.0;
 
     auto [success, res] = expr.evaluate(a);
 
@@ -37,10 +37,10 @@ int main(void)
                        a,
                        res);
 
-    if(!DOUBLE_EQ(res, 1.0))
+    if(!DOUBLE_EQ(res, 1.0986122886681096))
         return 1;
 
-    mathexpr::log_info("Finished sub_var test");
+    mathexpr::log_info("Finished call_log1p test");
 
     return 0;
 }
