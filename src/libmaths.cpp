@@ -86,7 +86,7 @@ std::size_t function_arity(const FunctionId id) noexcept
 /* Absolute value */
 double abs_d(const double x) noexcept
 {
-    return ::abs(x);
+    return ::fabs(x);
 }
 
 double2 abs_d2(const double2 x) noexcept
@@ -106,7 +106,7 @@ double4 abs_d4(const double4 x) noexcept
 /* Square root */
 double sqrt_d(const double x) noexcept
 {
-    return ::sqrt(x);
+    return ::fsqrt(x);
 }
 
 double2 sqrt_d2(const double2 x) noexcept
