@@ -83,6 +83,46 @@ std::size_t function_arity(const FunctionId id) noexcept
 
 /* Core mathematical functions */
 
+/* Absolute value */
+double abs_d(const double x) noexcept
+{
+    return ::abs(x);
+}
+
+double2 abs_d2(const double2 x) noexcept
+{
+    MATHEXPR_UNUSED(x);
+    MATHEXPR_NOT_IMPLEMENTED;
+}
+
+#if defined(MATHEXPR_X86_64)
+double4 abs_d4(const double4 x) noexcept
+{
+    MATHEXPR_UNUSED(x);
+    MATHEXPR_NOT_IMPLEMENTED;
+}
+#endif // defined(MATHEXPR_X86_64)
+
+/* Square root */
+double sqrt_d(const double x) noexcept
+{
+    return ::sqrt(x);
+}
+
+double2 sqrt_d2(const double2 x) noexcept
+{
+    MATHEXPR_UNUSED(x);
+    MATHEXPR_NOT_IMPLEMENTED;
+}
+
+#if defined(MATHEXPR_X86_64)
+double4 sqrt_d4(const double4 x) noexcept
+{
+    MATHEXPR_UNUSED(x);
+    MATHEXPR_NOT_IMPLEMENTED;
+}
+#endif // defined(MATHEXPR_X86_64)
+
 /* Cube root */
 double cbrt_d(const double x) noexcept
 {
@@ -719,6 +759,50 @@ double4 degrees_d4(const double4 x) noexcept
 }
 #endif // defined(MATHEXPR_X86_64)
 
+/* Minimum of 2 values */
+double min_d(const double x, const double y) noexcept
+{
+    return std::min(x, y);
+}
+
+double2 min_d2(const double2 x, const double2 y) noexcept
+{
+    MATHEXPR_UNUSED(x);
+    MATHEXPR_UNUSED(y);
+    MATHEXPR_NOT_IMPLEMENTED;
+}
+
+#if defined(MATHEXPR_X86_64)
+double4 min_d4(const double4 x, const double4 y) noexcept
+{
+    MATHEXPR_UNUSED(x);
+    MATHEXPR_UNUSED(y);
+    MATHEXPR_NOT_IMPLEMENTED;
+}
+#endif // defined(MATHEXPR_X86_64)
+
+/* Maximum of 2 values */
+double max_d(const double x, const double y) noexcept
+{
+    return std::max(x, y);
+}
+
+double2 max_d2(const double2 x, const double2 y) noexcept
+{
+    MATHEXPR_UNUSED(x);
+    MATHEXPR_UNUSED(y);
+    MATHEXPR_NOT_IMPLEMENTED;
+}
+
+#if defined(MATHEXPR_X86_64)
+double4 max_d4(const double4 x, const double4 y) noexcept
+{
+    MATHEXPR_UNUSED(x);
+    MATHEXPR_UNUSED(y);
+    MATHEXPR_NOT_IMPLEMENTED;
+}
+#endif // defined(MATHEXPR_X86_64)
+
 /* Function table and map */
 
 static constexpr std::size_t NUM_FUNCTIONS = static_cast<std::size_t>(FunctionId::COUNT);
@@ -742,11 +826,11 @@ static constexpr std::size_t NUM_FUNCTIONS = static_cast<std::size_t>(FunctionId
     }
 #endif // defined(MATHEXPR_X86_64)
 
-using FuncTable = std::array<const FunctionEntry, NUM_FUNCTIONS>;
+using FuncMap = std::unordered_map<const std::string_view, FunctionId, string_hash, std::equal_to<>>;
 
-using FuncMap = std::unordered_map<std::string_view, FunctionId, string_hash, std::equal_to<>>;
-
-static const FuncTable g_function_table = {{
+static const auto g_function_table = std::to_array<FunctionEntry>({
+    REGISTER_FUNCTION(abs, 1),
+    REGISTER_FUNCTION(sqrt, 1),
     REGISTER_FUNCTION(cbrt, 1),
     REGISTER_FUNCTION(pow, 2),
     REGISTER_FUNCTION(exp, 1),
@@ -771,13 +855,19 @@ static const FuncTable g_function_table = {{
     REGISTER_FUNCTION(floor, 1),
     REGISTER_FUNCTION(ceil, 1),
     REGISTER_FUNCTION(trunc, 1),
+    REGISTER_FUNCTION(round, 1),
     REGISTER_FUNCTION(fmod, 2),
     REGISTER_FUNCTION(remainder, 2),
     REGISTER_FUNCTION(copysign, 2),
     REGISTER_FUNCTION(hypot, 2),
     REGISTER_FUNCTION(radians, 1),
     REGISTER_FUNCTION(degrees, 1),
-}};
+    REGISTER_FUNCTION(min, 2),
+    REGISTER_FUNCTION(max, 2),
+});
+
+static_assert(g_function_table.size() == static_cast<std::size_t>(FunctionId::COUNT),
+              "One or more entries are missing from the table");
 
 #define MAP_FUNCTION(name, id) { name, id }
 
@@ -808,6 +898,7 @@ static const FuncMap g_function_map = {
     MAP_FUNCTION("floor", FunctionId::Floor),
     MAP_FUNCTION("ceil", FunctionId::Ceil),
     MAP_FUNCTION("trunc", FunctionId::Trunc),
+    MAP_FUNCTION("round", FunctionId::Round),
     MAP_FUNCTION("fmod", FunctionId::Fmod),
     MAP_FUNCTION("remainder", FunctionId::Remainder),
     MAP_FUNCTION("copysign", FunctionId::Copysign),
