@@ -111,7 +111,7 @@ struct MIROperand
 
     bool operator==(const MIROperand& other) const noexcept
     {
-        return std::memcmp(this, std::addressof(other), sizeof(MIROperand));
+        return std::memcmp(this, std::addressof(other), sizeof(MIROperand)) == 0;
     }
 
     static MIROperand vreg_def(std::uint32_t id) noexcept
