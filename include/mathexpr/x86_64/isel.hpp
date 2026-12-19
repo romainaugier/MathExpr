@@ -32,10 +32,8 @@ protected:
                   std::uint32_t dst,
                   std::uint32_t src,
                   SymbolTable& symtab,
-                  ScalarType st) const noexcept override
+                  ScalarType) const noexcept override
     {
-        MATHEXPR_UNUSED(st);
-
         const std::size_t offset = symtab.add_literal(SIGN_BIT_LITERAL_NAME,
                                                       SIGN_BIT_LITERAL);
 
@@ -55,10 +53,8 @@ protected:
                   std::uint32_t dst,
                   std::uint32_t src,
                   SymbolTable& symtab,
-                  ScalarType st) const noexcept override
+                  ScalarType) const noexcept override
     {
-        MATHEXPR_UNUSED(st);
-
         const std::uint32_t offset = symtab.add_literal(NOT_SIGN_BIT_LITERAL_NAME,
                                                         NOT_SIGN_BIT_LITERAL);
 
@@ -71,6 +67,87 @@ protected:
                 MIROperand::vreg_def(dst),
                 MIROperand::vreg_use(src),
                 MIROperand::vreg_use(tmp),
+            });
+    }
+
+    void emit_sqrt(MIRFunc& func,
+                   std::uint32_t dst,
+                   std::uint32_t src,
+                   SymbolTable&,
+                   ScalarType) const noexcept override
+    {
+        func.instructions.emplace_back(MIROp::FSqrt,
+            std::initializer_list<MIROperand>{
+                MIROperand::vreg_def(dst),
+                MIROperand::vreg_use(src),
+            });
+    }
+
+    virtual void emit_min(MIRFunc& func,
+                          std::uint32_t dst,
+                          std::uint32_t lhs,
+                          std::uint32_t rhs,
+                          SymbolTable&,
+                          ScalarType) const noexcept override
+    {
+        const std::uint32_t res = func.create_fp_vreg();
+
+        func.instructions.emplace_back(MIROp::FMin,
+            std::initializer_list<MIROperand>{
+                MIROperand::vreg_def(res),
+                MIROperand::vreg_use(lhs),
+                MIROperand::vreg_use(rhs),
+            });
+
+        const std::uint32_t mask = func.create_fp_vreg();
+
+        func.instructions.emplace_back(MIROp::FCmpUnord,
+            std::initializer_list<MIROperand>{
+                MIROperand::vreg_def(mask),
+                MIROperand::vreg_use(rhs),
+                MIROperand::vreg_use(rhs),
+            });
+
+        func.instructions.emplace_back(MIROp::FBlend,
+            std::initializer_list<MIROperand>{
+                MIROperand::vreg_def(dst),
+                MIROperand::vreg_use(res),
+                MIROperand::vreg_use(lhs),
+                MIROperand::vreg_use(mask),
+            });
+    }
+
+    virtual void emit_max(MIRFunc& func,
+                          std::uint32_t dst,
+                          std::uint32_t lhs,
+                          std::uint32_t rhs,
+                          SymbolTable&,
+                          ScalarType) const noexcept override
+    {
+        const std::uint32_t res = func.create_fp_vreg();
+
+        func.instructions.emplace_back(MIROp::FMax,
+            std::initializer_list<MIROperand>{
+                MIROperand::vreg_def(res),
+                MIROperand::vreg_use(lhs),
+                MIROperand::vreg_use(rhs),
+            });
+
+        const std::uint32_t mask = func.create_fp_vreg();
+
+        func.instructions.emplace_back(MIROp::FCmpUnord,
+            std::initializer_list<MIROperand>{
+                MIROperand::vreg_def(mask),
+                MIROperand::vreg_use(rhs),
+                MIROperand::vreg_use(rhs),
+            });
+
+        func.instructions.emplace_back(MIROp::FBlend,
+            std::initializer_list<MIROperand>{
+                MIROperand::vreg_def(dst),
+                MIROperand::vreg_use(res),
+                MIROperand::vreg_use(lhs),
+                MIROperand::vreg_use(mask),
             });
     }
 };

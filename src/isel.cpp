@@ -15,8 +15,11 @@ bool ISel::lower_ssa_to_mir(const SSA& ssa,
                             ScalarType st,
                             MIRFunc& out) const noexcept
 {
+    std::array<std::byte, 4096> buffer;
+    std::pmr::monotonic_buffer_resource stack_buffer{buffer.data(), buffer.size()};
+
     // stmt -> vreg mapping
-    std::unordered_map<const SSAStmt*, std::uint32_t> vregs;
+    std::pmr::unordered_map<const SSAStmt*, std::uint32_t> vregs{std::addressof(stack_buffer)};
     vregs.reserve(ssa.get_statements().size());
 
     auto vreg_of = [&](const SSAStmt* stmt) noexcept -> std::uint32_t
@@ -28,7 +31,7 @@ bool ISel::lower_ssa_to_mir(const SSA& ssa,
 
         const std::uint32_t v = out.create_fp_vreg();
         vregs.emplace(stmt, v);
-        
+
         return v;
     };
 
@@ -123,7 +126,12 @@ bool ISel::lower_ssa_to_mir(const SSA& ssa,
             {
                 const auto* funcop = static_cast<const SSAStmtFunctionOp*>(stmt);
 
-                std::vector<std::uint32_t> arg_vregs;
+                const libmaths::FunctionId func_id = libmaths::get_function_id(funcop->get_name());
+
+                if(func_id == libmaths::FunctionId::Unknown)
+                    return false;
+
+                std::pmr::vector<std::uint32_t> arg_vregs{std::addressof(stack_buffer)};
                 arg_vregs.reserve(funcop->get_arguments().size());
 
                 for(const SSAStmt* arg : funcop->get_arguments())
@@ -131,13 +139,26 @@ bool ISel::lower_ssa_to_mir(const SSA& ssa,
 
                 const std::uint32_t dst = vreg_of(funcop);
 
-                if(!ISel::emit_call(out, funcop, arg_vregs, abi, dst))
-                    return false;
+                switch(func_id)
+                {
+                    case libmaths::FunctionId::Abs:
+                        this->emit_abs(out, dst, arg_vregs[0], symtab, st);
+                        break;
+                    case libmaths::FunctionId::Sqrt:
+                        this->emit_sqrt(out, dst, arg_vregs[0], symtab, st);
+                        break;
+                    case libmaths::FunctionId::Min:
+                        this->emit_min(out, dst, arg_vregs[0], arg_vregs[1], symtab, st);
+                        break;
+                    case libmaths::FunctionId::Max:
+                        this->emit_max(out, dst, arg_vregs[0], arg_vregs[1], symtab, st);
+                        break;
+                    default:
+                        if(!ISel::emit_call(out, funcop, arg_vregs, abi, dst))
+                            return false;
 
-                const libmaths::FunctionId func_id = libmaths::get_function_id(funcop->get_name());
-
-                if(func_id == libmaths::FunctionId::Unknown)
-                    return false;
+                        break;
+                }
 
                 break;
             }
@@ -176,7 +197,7 @@ const ISel* get_isel(ISA isa) noexcept
         case ISA::aarch64:
         {
             static const aarch64::ISelAArch64 isel;
-            return &isel;
+            return std::addressof(isel);
         }
 
         default:

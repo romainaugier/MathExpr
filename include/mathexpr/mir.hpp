@@ -49,6 +49,14 @@ enum class MIROp : std::uint32_t
     FOr,
     FXor,
 
+    // Compare ops
+    FCmpLt,
+    FCmpGt,
+    FCmpUnord,
+
+    // Blend/Mix ops
+    FBlend,
+
     // Memory (dst <- [base+offset] / [base+offset] <- src)
     Load,
     Store,

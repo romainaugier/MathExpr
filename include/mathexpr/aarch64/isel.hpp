@@ -17,7 +17,7 @@ namespace aarch64
 class MATHEXPR_API ISelAArch64 final : public ISel
 {
 protected:
-    /* aarch64 has native fneg/fabs, single instruction */
+    /* aarch64 has native single instruction for all */
 
     void emit_neg(MIRFunc& func,
                   std::uint32_t dst,
@@ -42,6 +42,49 @@ protected:
             std::initializer_list<MIROperand>{
                 MIROperand::vreg_def(dst),
                 MIROperand::vreg_use(src),
+            });
+    }
+
+    void emit_sqrt(MIRFunc& func,
+                   std::uint32_t dst,
+                   std::uint32_t src,
+                   SymbolTable&,
+                   ScalarType) const noexcept override
+    {
+        func.instructions.emplace_back(MIROp::FSqrt,
+            std::initializer_list<MIROperand>{
+                MIROperand::vreg_def(dst),
+                MIROperand::vreg_use(src),
+            });
+    }
+
+    virtual void emit_min(MIRFunc& func,
+                          std::uint32_t dst,
+                          std::uint32_t lhs,
+                          std::uint32_t rhs,
+                          SymbolTable&,
+                          ScalarType) const noexcept override
+    {
+        func.instructions.emplace_back(MIROp::FMin,
+            std::initializer_list<MIROperand>{
+                MIROperand::vreg_def(dst),
+                MIROperand::vreg_use(lhs),
+                MIROperand::vreg_use(rhs)
+            });
+    }
+
+    virtual void emit_max(MIRFunc& func,
+                          std::uint32_t dst,
+                          std::uint32_t lhs,
+                          std::uint32_t rhs,
+                          SymbolTable&,
+                          ScalarType) const noexcept override
+    {
+        func.instructions.emplace_back(MIROp::FMax,
+            std::initializer_list<MIROperand>{
+                MIROperand::vreg_def(dst),
+                MIROperand::vreg_use(lhs),
+                MIROperand::vreg_use(rhs)
             });
     }
 };
