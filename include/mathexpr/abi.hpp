@@ -64,6 +64,7 @@ public:
 
     virtual std::span<const RegisterId> get_scratch_fp_registers() const noexcept = 0;
     virtual std::span<const RegisterId> get_allocatable_caller_saved_fp_registers() const noexcept = 0;
+    virtual std::span<const RegisterId> get_allocatable_callee_saved_fp_registers() const noexcept = 0;
 
     /* Registers clobbered by a call (subset of the allocatable lists) */
     virtual std::span<const RegisterId> get_caller_saved_gp_registers() const noexcept = 0;
@@ -89,6 +90,9 @@ public:
 
     /* Offset from the frame base where spill slots start */
     virtual std::uint64_t get_stack_base_offset() const noexcept { return 0; }
+
+    /* Size of the callee-saved registers for computing the frame correctly */
+    virtual std::uint64_t get_callee_saved_fp_registers_size() const noexcept { return 0; }
 };
 
 const PlatformABI* get_platform_abi(ISA isa = get_current_isa(),
@@ -119,6 +123,7 @@ public:
 
     virtual std::span<const RegisterId> get_scratch_fp_registers() const noexcept override;
     virtual std::span<const RegisterId> get_allocatable_caller_saved_fp_registers() const noexcept override;
+    virtual std::span<const RegisterId> get_allocatable_callee_saved_fp_registers() const noexcept override;
 
     virtual std::span<const RegisterId> get_caller_saved_gp_registers() const noexcept override;
     virtual std::span<const RegisterId> get_caller_saved_fp_registers() const noexcept override;
@@ -135,6 +140,8 @@ public:
     virtual std::uint64_t get_call_shadow_space_size() const noexcept override;
 
     virtual std::uint64_t get_stack_base_offset() const noexcept override;
+
+    virtual std::uint64_t get_callee_saved_fp_registers_size() const noexcept override;
 };
 
 /* SysV AMD64 */
@@ -163,6 +170,7 @@ public:
 
     virtual std::span<const RegisterId> get_scratch_fp_registers() const noexcept override;
     virtual std::span<const RegisterId> get_allocatable_caller_saved_fp_registers() const noexcept override;
+    virtual std::span<const RegisterId> get_allocatable_callee_saved_fp_registers() const noexcept override;
 
     virtual std::span<const RegisterId> get_caller_saved_gp_registers() const noexcept override;
     virtual std::span<const RegisterId> get_caller_saved_fp_registers() const noexcept override;
@@ -202,6 +210,7 @@ public:
 
     virtual std::span<const RegisterId> get_scratch_fp_registers() const noexcept override;
     virtual std::span<const RegisterId> get_allocatable_caller_saved_fp_registers() const noexcept override;
+    virtual std::span<const RegisterId> get_allocatable_callee_saved_fp_registers() const noexcept override;
 
     virtual std::span<const RegisterId> get_caller_saved_gp_registers() const noexcept override;
     virtual std::span<const RegisterId> get_caller_saved_fp_registers() const noexcept override;
@@ -218,6 +227,8 @@ public:
     virtual std::uint64_t get_stack_red_zone_size() const noexcept override;
 
     virtual std::uint64_t get_stack_base_offset() const noexcept override;
+
+    virtual std::uint64_t get_callee_saved_fp_registers_size() const noexcept override;
 };
 
 class MATHEXPR_API NvPTXABI : public PlatformABI
@@ -243,6 +254,7 @@ public:
 
     virtual std::span<const RegisterId> get_scratch_fp_registers() const noexcept override;
     virtual std::span<const RegisterId> get_allocatable_caller_saved_fp_registers() const noexcept override;
+    virtual std::span<const RegisterId> get_allocatable_callee_saved_fp_registers() const noexcept override;
 
     virtual std::span<const RegisterId> get_caller_saved_gp_registers() const noexcept override;
     virtual std::span<const RegisterId> get_caller_saved_fp_registers() const noexcept override;

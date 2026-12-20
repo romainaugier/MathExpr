@@ -27,7 +27,7 @@ MATHEXPR_NAMESPACE_BEGIN
 
 struct PhysLocation
 {
-    enum class Kind : std::uint32_t 
+    enum class Kind : std::uint32_t
     {
         Reg,
         Stack,
@@ -53,7 +53,7 @@ struct RAFuncInfo
 private:
     static constexpr std::size_t FUNC_INFO_BUFFER_SZ = 2_Kb;
 
-    std::array<std::byte, FUNC_INFO_BUFFER_SZ> buffer; 
+    std::array<std::byte, FUNC_INFO_BUFFER_SZ> buffer;
     std::pmr::monotonic_buffer_resource pool{buffer.data(), buffer.size()};
 
 public:
@@ -66,13 +66,16 @@ public:
     std::pmr::vector<PhysLocation> locations{std::addressof(pool)};
 
     // Callee-saved fp registers used, must be saved/restored in the prologue/epilogue
-    std::pmr::vector<std::uint32_t> used_callee_saved{std::addressof(pool)};
+    std::pmr::vector<std::uint32_t> saved_fp_registers{std::addressof(pool)};
 
     // Rematerializable from memory (for spilled variables/literals)
     std::pmr::vector<MIROperand> remat_source{std::addressof(pool)};
 
     // High-water mark of concurrently live spill slots
     std::uint32_t num_spill_slots = 0;
+
+    // Whether any instruction has 3 or more vregs and might need a 3rd scratch register
+    bool needs_scratch2 = false;
 };
 
 class MATHEXPR_API RegAllocator

@@ -61,12 +61,27 @@ bool RegAllocator::allocate(const MIRFunc& func,
     // Find call instructions
     std::pmr::vector<std::uint32_t> call_points{std::addressof(pool)};
 
+    // If one instruction uses 3 operands and might need 3 scratch registers
+    bool has_three_use_instr = false;
+
     for(std::uint32_t i = 0; i < num_instrs; ++i)
     {
         const MIRInstr& instr = func.instructions[i];
 
         if(instr.op == MIROp::Call)
             call_points.push_back(i);
+
+        switch(instr.op)
+        {
+            case MIROp::FBlend:
+            case MIROp::FMAdd:
+            case MIROp::FMSub:
+            case MIROp::FNMAdd:
+            case MIROp::FNMSub:
+                has_three_use_instr = true;
+            default:
+                break;
+        }
 
         for(std::uint32_t o = 0; o < instr.num_operands; ++o)
         {
@@ -125,7 +140,7 @@ bool RegAllocator::allocate(const MIRFunc& func,
 
     // Linear scan
     const std::span<const std::uint32_t> volatile_regs = abi->get_allocatable_caller_saved_fp_registers();
-    const std::span<const std::uint32_t> callee_saved_regs = abi->get_callee_saved_fp_registers();
+    const std::span<const std::uint32_t> callee_saved_regs = abi->get_allocatable_callee_saved_fp_registers();
 
     std::bitset<MAX_FP_REGS> reg_free;
     reg_free.set();
@@ -247,7 +262,7 @@ bool RegAllocator::allocate(const MIRFunc& func,
             continue;
         }
 
-        // Poletto-Sarkar 
+        // Poletto-Sarkar
 
         auto victim = active.end();
 
@@ -269,7 +284,7 @@ bool RegAllocator::allocate(const MIRFunc& func,
         if(victim != active.end() && victim->end > iv.end)
         {
             // Steal the victim's register if it has one that fits our constraints otherwise we just take a stack slot ourselves
-            const bool victim_reg_ok = victim->loc.is_reg() && 
+            const bool victim_reg_ok = victim->loc.is_reg() &&
                                        (!iv.spans_call ||
                                         std::find(callee_saved_regs.begin(),
                                                   callee_saved_regs.end(),
@@ -303,8 +318,11 @@ bool RegAllocator::allocate(const MIRFunc& func,
     for(std::uint32_t r = 0; r < MAX_FP_REGS; ++r)
     {
         if(callee_saved_used.test(r))
-            out.used_callee_saved.push_back(r);
+            out.saved_fp_registers.push_back(callee_saved_regs[r]);
     }
+
+    if(has_three_use_instr && (out.num_spill_slots > 0 || out.remat_source.size() > 0))
+        out.saved_fp_registers.push_back(abi->get_scratch_fp_registers()[2]);
 
     return true;
 }

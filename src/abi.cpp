@@ -75,13 +75,19 @@ static constexpr std::array<RegisterId, 11> winx64_gp_allocatable = {
     GpRegisters_x86_64_R15,
 };
 
-static constexpr std::array<RegisterId, 2> winx64_fp_scratch = {
-    FpRegisters_x86_64_Xmm4, FpRegisters_x86_64_Xmm5,
+static constexpr std::array<RegisterId, 3> winx64_fp_scratch = {
+    FpRegisters_x86_64_Xmm4, FpRegisters_x86_64_Xmm5, FpRegisters_x86_64_Xmm6,
 };
 
 static constexpr std::array<RegisterId, 4> winx64_fp_allocatable_caller_saved = {
     FpRegisters_x86_64_Xmm0, FpRegisters_x86_64_Xmm1,
     FpRegisters_x86_64_Xmm2, FpRegisters_x86_64_Xmm3,
+};
+
+static constexpr std::array<RegisterId, 9> win64_fp_allocatable_callee_saved = {
+    FpRegisters_x86_64_Xmm7, FpRegisters_x86_64_Xmm8,  FpRegisters_x86_64_Xmm9,
+    FpRegisters_x86_64_Xmm10, FpRegisters_x86_64_Xmm11, FpRegisters_x86_64_Xmm12,
+    FpRegisters_x86_64_Xmm13, FpRegisters_x86_64_Xmm14, FpRegisters_x86_64_Xmm15,
 };
 
 static constexpr std::array<RegisterId, 4> winx64_gp_caller_saved = {
@@ -135,8 +141,8 @@ static constexpr std::array<RegisterId, 11> linuxx64_gp_allocatable = {
     /* note: R14/R15 could be added here if we don't need them elsewhere */
 };
 
-static constexpr std::array<RegisterId, 2> linuxx64_fp_scratch = {
-    FpRegisters_x86_64_Xmm14, FpRegisters_x86_64_Xmm15,
+static constexpr std::array<RegisterId, 3> linuxx64_fp_scratch = {
+    FpRegisters_x86_64_Xmm13, FpRegisters_x86_64_Xmm14, FpRegisters_x86_64_Xmm15,
 };
 
 static constexpr std::array<RegisterId, 14> linuxx64_fp_allocatable_caller_saved = {
@@ -210,8 +216,8 @@ static constexpr std::array<RegisterId, 25> arm64_gp_allocatable = {
     GpRegisters_aarch64_X27, GpRegisters_aarch64_X28,
 };
 
-static constexpr std::array<RegisterId, 2> arm64_fp_scratch = {
-    FpRegisters_aarch64_V30, FpRegisters_aarch64_V31,
+static constexpr std::array<RegisterId, 3> arm64_fp_scratch = {
+    FpRegisters_aarch64_V29, FpRegisters_aarch64_V30, FpRegisters_aarch64_V31,
 };
 
 static constexpr std::array<RegisterId, 22> arm64_fp_allocatable_caller_saved = {
@@ -340,6 +346,11 @@ std::span<const RegisterId> WindowsX64ABI::get_allocatable_caller_saved_fp_regis
     return winx64_fp_allocatable_caller_saved;
 }
 
+std::span<const RegisterId> WindowsX64ABI::get_allocatable_callee_saved_fp_registers() const noexcept
+{
+    return win64_fp_allocatable_callee_saved;
+}
+
 std::span<const RegisterId> WindowsX64ABI::get_caller_saved_gp_registers() const noexcept
 {
     return winx64_gp_caller_saved;
@@ -388,6 +399,11 @@ std::uint64_t WindowsX64ABI::get_call_shadow_space_size() const noexcept
 std::uint64_t WindowsX64ABI::get_stack_base_offset() const noexcept
 {
     return 8;
+}
+
+std::uint64_t WindowsX64ABI::get_callee_saved_fp_registers_size() const noexcept
+{
+    return 16;
 }
 
 /* LinuxX64ABI (SysV) */
@@ -445,6 +461,11 @@ std::span<const RegisterId> LinuxX64ABI::get_scratch_fp_registers() const noexce
 std::span<const RegisterId> LinuxX64ABI::get_allocatable_caller_saved_fp_registers() const noexcept
 {
     return linuxx64_fp_allocatable_caller_saved;
+}
+
+std::span<const RegisterId> LinuxX64ABI::get_allocatable_callee_saved_fp_registers() const noexcept
+{
+    return {};
 }
 
 std::span<const RegisterId> LinuxX64ABI::get_caller_saved_gp_registers() const noexcept
@@ -544,6 +565,11 @@ std::span<const RegisterId> AppleARM64ABI::get_allocatable_caller_saved_fp_regis
     return arm64_fp_allocatable_caller_saved;
 }
 
+std::span<const RegisterId> AppleARM64ABI::get_allocatable_callee_saved_fp_registers() const noexcept
+{
+    return arm64_fp_callee_saved;
+}
+
 std::span<const RegisterId> AppleARM64ABI::get_caller_saved_gp_registers() const noexcept
 {
     return arm64_gp_caller_saved;
@@ -594,6 +620,11 @@ std::uint64_t AppleARM64ABI::get_stack_base_offset() const noexcept
     return 16; /* fp + lr pair */
 }
 
+std::uint64_t AppleARM64ABI::get_callee_saved_fp_registers_size() const noexcept
+{
+    return 8;
+}
+
 /* NvPTXABI */
 
 std::string_view NvPTXABI::get_as_string() const noexcept
@@ -642,6 +673,11 @@ std::span<const RegisterId> NvPTXABI::get_scratch_fp_registers() const noexcept
 }
 
 std::span<const RegisterId> NvPTXABI::get_allocatable_caller_saved_fp_registers() const noexcept
+{
+    return {};
+}
+
+std::span<const RegisterId> NvPTXABI::get_allocatable_callee_saved_fp_registers() const noexcept
 {
     return {};
 }

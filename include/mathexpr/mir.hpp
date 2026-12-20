@@ -251,10 +251,6 @@ public:
     void print() const noexcept;
 };
 
-/*
-    Debug print
-*/
-
 MATHEXPR_NAMESPACE_END
 
 #endif // !defined(__MATHEXPR_MIR)
