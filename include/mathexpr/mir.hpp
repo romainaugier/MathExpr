@@ -52,7 +52,7 @@ enum class MIROp : std::uint32_t
     // Compare ops
     FCmpUnord,
 
-    // Blend/Mix ops
+    // Blend/Mix ops, matches vblendvcc from x86, i.e dst, a, b, mask -> mask ? b : a
     FBlend,
 
     // Memory (dst <- [base+offset] / [base+offset] <- src)
