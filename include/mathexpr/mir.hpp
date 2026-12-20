@@ -50,8 +50,6 @@ enum class MIROp : std::uint32_t
     FXor,
 
     // Compare ops
-    FCmpLt,
-    FCmpGt,
     FCmpUnord,
 
     // Blend/Mix ops

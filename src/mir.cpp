@@ -30,8 +30,6 @@ std::string_view mir_op_to_string(MIROp op) noexcept
         case MIROp::FAndNot: return "fandnot";
         case MIROp::FOr: return "for";
         case MIROp::FXor: return "fxor";
-        case MIROp::FCmpLt: return "fcmplt";
-        case MIROp::FCmpGt: return "fcmpgt";
         case MIROp::FCmpUnord: return "fcmpunord";
         case MIROp::FBlend: return "fblend";
         case MIROp::Load: return "load";
