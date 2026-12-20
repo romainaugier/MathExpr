@@ -762,7 +762,7 @@ double4 degrees_d4(const double4 x) noexcept
 /* Minimum of 2 values */
 double min_d(const double x, const double y) noexcept
 {
-    return std::min(x, y);
+    return std::fmin(x, y);
 }
 
 double2 min_d2(const double2 x, const double2 y) noexcept
@@ -784,7 +784,7 @@ double4 min_d4(const double4 x, const double4 y) noexcept
 /* Maximum of 2 values */
 double max_d(const double x, const double y) noexcept
 {
-    return std::max(x, y);
+    return std::fmax(x, y);
 }
 
 double2 max_d2(const double2 x, const double2 y) noexcept
