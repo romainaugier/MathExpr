@@ -318,7 +318,7 @@ bool RegAllocator::allocate(const MIRFunc& func,
     for(std::uint32_t r = 0; r < MAX_FP_REGS; ++r)
     {
         if(callee_saved_used.test(r))
-            out.saved_fp_registers.push_back(callee_saved_regs[r]);
+            out.saved_fp_registers.push_back(r);
     }
 
     if(has_three_use_instr && (out.num_spill_slots > 0 || out.remat_source.size() > 0))
