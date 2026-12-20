@@ -26,8 +26,7 @@ FrameInfo compute_frame(const RAFuncInfo& ra,
     f.spill_stride = sizeof(double);
     f.callee_saved_stride = abi->get_callee_saved_fp_registers_size();
 
-    const std::uint32_t save_bytes = static_cast<std::uint32_t>(ra.saved_fp_registers.size()) *
-                                     abi->get_callee_saved_fp_registers_size();
+    const std::uint32_t save_bytes = static_cast<std::uint32_t>(ra.saved_fp_registers.size()) * f.callee_saved_stride;
 
     f.spill_area_offset = save_bytes;
 

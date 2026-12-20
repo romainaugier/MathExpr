@@ -118,7 +118,6 @@ bool RegAllocator::allocate(const MIRFunc& func,
         {
             rematerializable[instr.operands[0].vreg.id] = true;
             out.remat_source[instr.operands[0].vreg.id] = instr.operands[1];
-            any_remat = true;
         }
     }
 
@@ -142,7 +141,7 @@ bool RegAllocator::allocate(const MIRFunc& func,
 
     // Linear scan
     const std::span<const std::uint32_t> volatile_regs = abi->get_allocatable_caller_saved_fp_registers();
-    const std::span<const std::uint32_t> callee_saved_regs = abi->get_allocatable_callee_saved_fp_registers();
+    const std::span<const std::uint32_t> allocatable_callee_saved_regs = abi->get_allocatable_callee_saved_fp_registers();
 
     std::bitset<MAX_FP_REGS> reg_free;
     reg_free.set();
@@ -239,7 +238,7 @@ bool RegAllocator::allocate(const MIRFunc& func,
         {
             // Interval is live across a call: volatile registers are clobbered, only callee-saved ones can hold it
             // If none is free, spill (it's cheaper than save/restore around the call)
-            if(try_alloc_reg(callee_saved_regs, iv, reg))
+            if(try_alloc_reg(allocatable_callee_saved_regs, iv, reg))
             {
                 callee_saved_used.set(reg);
                 allocated = true;
@@ -253,7 +252,7 @@ bool RegAllocator::allocate(const MIRFunc& func,
             {
                 allocated = true;
             }
-            else if(try_alloc_reg(callee_saved_regs, iv, reg))
+            else if(try_alloc_reg(allocatable_callee_saved_regs, iv, reg))
             {
                 callee_saved_used.set(reg);
                 allocated = true;
@@ -276,7 +275,7 @@ bool RegAllocator::allocate(const MIRFunc& func,
             if(!it->loc.is_reg())
                 continue;
 
-            if(iv.spans_call && std::ranges::find(callee_saved_regs, it->loc.value) == callee_saved_regs.end())
+            if(iv.spans_call && std::ranges::find(allocatable_callee_saved_regs, it->loc.value) == allocatable_callee_saved_regs.end())
                 continue;
 
             if(blocked(it->loc.value, iv))
@@ -291,9 +290,9 @@ bool RegAllocator::allocate(const MIRFunc& func,
             // Steal the victim's register if it has one that fits our constraints otherwise we just take a stack slot ourselves
             const bool victim_reg_ok = victim->loc.is_reg() &&
                                        (!iv.spans_call ||
-                                        std::find(callee_saved_regs.begin(),
-                                                  callee_saved_regs.end(),
-                                                  victim->loc.value) != callee_saved_regs.end()
+                                        std::find(allocatable_callee_saved_regs.begin(),
+                                                  allocatable_callee_saved_regs.end(),
+                                                  victim->loc.value) != allocatable_callee_saved_regs.end()
                                        );
 
             if(victim_reg_ok)
@@ -327,6 +326,8 @@ bool RegAllocator::allocate(const MIRFunc& func,
     }
 
     const std::uint32_t scratch2 = abi->get_scratch_fp_registers()[2];
+
+    const std::span<const std::uint32_t> callee_saved_regs = abi->get_callee_saved_fp_registers();
 
     const bool scratch2_is_callee = std::find(callee_saved_regs.begin(),
                                               callee_saved_regs.end(),

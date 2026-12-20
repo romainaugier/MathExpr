@@ -33,7 +33,7 @@ struct FrameInfo
     std::uint32_t spill_area_offset;   // offset of spill slot 0
     std::uint32_t callee_saved_offset; // offset of callee-saved slot 0
     std::uint16_t spill_stride;        // register width of the round
-    std::uint16_t callee_saved_stride; // register width of the round
+    std::uint16_t callee_saved_stride; // register width to save
 };
 
 MATHEXPR_API bool finalize_mir(const MIRFunc& in,
