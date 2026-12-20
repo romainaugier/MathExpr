@@ -23,14 +23,15 @@ FrameInfo compute_frame(const RAFuncInfo& ra,
     FrameInfo f{};
 
     // TODO: replace with current float width
-    f.slot_stride = sizeof(double);
+    f.spill_stride = sizeof(double);
+    f.callee_saved_stride = abi->get_callee_saved_fp_registers_size();
 
     const std::uint32_t save_bytes = static_cast<std::uint32_t>(ra.saved_fp_registers.size()) *
                                      abi->get_callee_saved_fp_registers_size();
 
     f.spill_area_offset = save_bytes;
 
-    const std::uint32_t raw = save_bytes + ra.num_spill_slots * f.slot_stride;
+    const std::uint32_t raw = save_bytes + ra.num_spill_slots * f.spill_stride;
 
     f.stack_size = (raw + (abi->stack_alignment() - 1)) & ~(abi->stack_alignment() - 1);
 
@@ -62,7 +63,7 @@ bool finalize_mir(const MIRFunc& in,
 
     auto slot_offset = [&](std::uint32_t slot) noexcept -> std::int32_t
     {
-        return static_cast<std::int32_t>(frame.spill_area_offset + slot * frame.slot_stride);
+        return static_cast<std::int32_t>(frame.spill_area_offset + slot * frame.spill_stride);
     };
 
     // Prologue: allocate the frame, then save the callee-saved registers the RA used (slot order = order in used_callee_saved)
@@ -75,12 +76,12 @@ bool finalize_mir(const MIRFunc& in,
 
         for(std::size_t i = 0; i < ra.saved_fp_registers.size(); ++i)
         {
-            out.instructions.emplace_back(MIROp::Store,
+            out.instructions.emplace_back(MIROp::Save,
                 std::initializer_list<MIROperand>{
                     MIROperand::phys(ra.saved_fp_registers[i],
                                      MIROperand::Flags::Use),
                     MIROperand::memory(MIRMemClass::Stack,
-                                       static_cast<std::int32_t>(i * frame.slot_stride)),
+                                       static_cast<std::int32_t>(frame.callee_saved_offset + i * frame.callee_saved_stride)),
                 });
         }
     }
@@ -147,6 +148,8 @@ bool finalize_mir(const MIRFunc& in,
                 }
                 else
                 {
+                    MATHEXPR_ASSERT(num_reloads < NUM_SCRATCH, "More reloads than available scratch registers");
+
                     const std::uint32_t scratch = scratches[num_reloads];
 
                     rewritten.operands[o] = MIROperand::phys(scratch, MIROperand::Flags::Use);
@@ -196,12 +199,12 @@ bool finalize_mir(const MIRFunc& in,
     {
         for(std::size_t i = 0; i < ra.saved_fp_registers.size(); ++i)
         {
-            out.instructions.emplace_back(MIROp::Load,
+            out.instructions.emplace_back(MIROp::Restore,
                 std::initializer_list<MIROperand>{
                     MIROperand::phys(ra.saved_fp_registers[i],
                                      MIROperand::Flags::Def),
                     MIROperand::memory(MIRMemClass::Stack,
-                                       static_cast<std::int32_t>(i * frame.slot_stride)),
+                                       static_cast<std::int32_t>(frame.callee_saved_offset + i * frame.callee_saved_stride)),
                 });
         }
 

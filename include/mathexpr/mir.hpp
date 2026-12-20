@@ -59,6 +59,11 @@ enum class MIROp : std::uint32_t
     Load,
     Store,
 
+    // Callee-saved save/restore ops, on Windows x64 its full width (128 bits for xmm), on MacOS aarch64 it's
+    // the first 64 bits
+    Save,
+    Restore,
+
     // Control flow
     Call,      /* operands[0] = Func, followed by arg defs/vreg uses */
     Move,      /* physreg -> physreg (ABI moves, RA fixups) */

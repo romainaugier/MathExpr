@@ -63,6 +63,7 @@ bool RegAllocator::allocate(const MIRFunc& func,
 
     // If one instruction uses 3 operands and might need 3 scratch registers
     bool has_three_use_instr = false;
+    bool any_remat = false;
 
     for(std::uint32_t i = 0; i < num_instrs; ++i)
     {
@@ -117,6 +118,7 @@ bool RegAllocator::allocate(const MIRFunc& func,
         {
             rematerializable[instr.operands[0].vreg.id] = true;
             out.remat_source[instr.operands[0].vreg.id] = instr.operands[1];
+            any_remat = true;
         }
     }
 
@@ -189,7 +191,10 @@ bool RegAllocator::allocate(const MIRFunc& func,
     auto spill_location = [&](std::uint32_t vreg) noexcept -> PhysLocation
     {
         if(rematerializable[vreg])
+        {
+            any_remat = true;
             return PhysLocation::remat();
+        }
 
         return PhysLocation::stack(alloc_stack_slot());
     };
@@ -321,8 +326,14 @@ bool RegAllocator::allocate(const MIRFunc& func,
             out.saved_fp_registers.push_back(r);
     }
 
-    if(has_three_use_instr && (out.num_spill_slots > 0 || out.remat_source.size() > 0))
-        out.saved_fp_registers.push_back(abi->get_scratch_fp_registers()[2]);
+    const std::uint32_t scratch2 = abi->get_scratch_fp_registers()[2];
+
+    const bool scratch2_is_callee = std::find(callee_saved_regs.begin(),
+                                              callee_saved_regs.end(),
+                                              scratch2) != callee_saved_regs.end();
+
+    if(has_three_use_instr && (out.num_spill_slots > 0 || any_remat) && scratch2_is_callee)
+        out.saved_fp_registers.push_back(scratch2);
 
     return true;
 }

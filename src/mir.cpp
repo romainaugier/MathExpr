@@ -34,6 +34,8 @@ std::string_view mir_op_to_string(MIROp op) noexcept
         case MIROp::FBlend: return "fblend";
         case MIROp::Load: return "load";
         case MIROp::Store: return "store";
+        case MIROp::Save: return "save";
+        case MIROp::Restore: return "restore";
         case MIROp::Call: return "call";
         case MIROp::Move: return "move";
         case MIROp::Ret: return "ret";

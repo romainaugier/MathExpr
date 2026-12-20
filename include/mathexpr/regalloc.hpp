@@ -73,9 +73,6 @@ public:
 
     // High-water mark of concurrently live spill slots
     std::uint32_t num_spill_slots = 0;
-
-    // Whether any instruction has 3 or more vregs and might need a 3rd scratch register
-    bool needs_scratch2 = false;
 };
 
 class MATHEXPR_API RegAllocator
